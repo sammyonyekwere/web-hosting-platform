@@ -10,6 +10,30 @@ Terraform project for setting up web hosting infrastructure on Microsoft Azure. 
 - Azure Files storage for uploads
 - GitHub Actions workflows for Terraform plan, apply, and destroy
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Actions[GitHub Actions] -->|OIDC| Azure[Azure subscription]
+    Actions -->|Terraform state| State[(Azure Storage)]
+
+    subgraph Azure
+        App[Linux App Service<br/>PHP 8.3]
+        Database[(Private MySQL Flexible Server)]
+        Files[(Azure Files share)]
+
+        subgraph Network[Virtual network]
+            AppSubnet[App Service subnet]
+            DbSubnet[Database subnet]
+        end
+
+        App -->|VNet integration| AppSubnet
+        Database -->|Private access| DbSubnet
+        App -->|Private database connection| Database
+        App -->|Mounted at /mounts/uploads| Files
+    end
+```
+
 ## Project structure
 
 ```text
